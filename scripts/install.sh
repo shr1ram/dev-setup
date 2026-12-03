@@ -20,6 +20,7 @@ set -euo pipefail
 #   --skip-private    Skip private repo setup entirely
 #   --orbital         Also install Orbital work tooling (off by default; private repo)
 #   --personal        Set up the personal workstation profile (off by default; private repo)
+#   --orca-awake      Keep the Mac awake while Orca runs, via Amphetamine (macOS, off by default)
 #   --only <module>   Run only the specified module
 #   --dry-run         Show what would be done without making changes
 #   -h, --help        Show this help message
@@ -43,6 +44,7 @@ SKIP_PRIVATE=false
 SKIP_PRIVATE_FLAG=false   # --skip-private given explicitly; --only must not undo it
 ORBITAL=false
 PERSONAL=false
+ORCA_AWAKE=false
 DRY_RUN=false
 ONLY_MODULE=""
 
@@ -79,6 +81,7 @@ while [[ $# -gt 0 ]]; do
         --skip-private)   SKIP_PRIVATE=true; SKIP_PRIVATE_FLAG=true ;;
         --orbital)        ORBITAL=true ;;
         --personal)       PERSONAL=true ;;
+        --orca-awake)     ORCA_AWAKE=true ;;
         --only)
             ONLY_MODULE="$2"
             shift
@@ -96,6 +99,7 @@ if [[ -n "$ONLY_MODULE" ]]; then
     SKIP_SSH=true; SKIP_SSH_KEY=true; SKIP_CLAUDE=true; SKIP_TMUX=true
     SKIP_TAILSCALE=true; SKIP_BREW=true; SKIP_SHELL=true; SKIP_GIT=true
     SKIP_PRIVATE=true
+    ORCA_AWAKE=false   # --only <other module> means only that module
     case "$ONLY_MODULE" in
         ssh)       SKIP_SSH=false; SKIP_SSH_KEY=false; SKIP_PRIVATE=false; ORBITAL=false; PERSONAL=false ;;
         claude)    SKIP_CLAUDE=false; SKIP_SHELL=false ;;  # claude needs nvm/node from shell setup
@@ -107,6 +111,7 @@ if [[ -n "$ONLY_MODULE" ]]; then
         private)   SKIP_PRIVATE=false; SKIP_SSH=false ;;  # + Orbital/personal only if --orbital/--personal
         orbital)   ORBITAL=true; SKIP_PRIVATE=false ;;  # lives in the private repo
         personal)  PERSONAL=true; SKIP_PRIVATE=false ;;  # workstation profile, via the private repo
+        orca-awake) ORCA_AWAKE=true ;;
         *) error "Unknown module: $ONLY_MODULE"; exit 1 ;;
     esac
     if [[ "$SKIP_PRIVATE_FLAG" == true && "$SKIP_PRIVATE" == false ]]; then
@@ -418,6 +423,74 @@ setup_tailscale() {
     fi
 }
 
+# ─── orca-awake (opt-in, macOS) ──────────────────────────────────────────────
+# Compiles tools/orca-awake.swift and runs it as a launchd agent: it keeps the Mac awake through
+# Amphetamine while Orca runs (indefinitely on AC, 2 hours on battery) and waits on app-launch and
+# power-source events rather than polling. Off unless --orca-awake.
+setup_orca_awake() {
+    if [[ "$ORCA_AWAKE" != true ]]; then return; fi
+    prompt_header "orca-awake"
+    if [[ "$(uname)" != "Darwin" ]]; then
+        warn "--orca-awake is macOS only; skipping"
+        return
+    fi
+    if ! command -v swiftc &>/dev/null; then
+        warn "swiftc not found; install the Xcode command line tools (xcode-select --install) and re-run"
+        return
+    fi
+    [[ -d /Applications/Amphetamine.app ]] || warn "Amphetamine is not installed (Mac App Store); orca-awake does nothing without it"
+
+    local src="$CLONE_DIR/tools/orca-awake.swift"
+    local bin="$HOME/.local/bin/orca-awake"
+    local stamp="$HOME/.local/share/orca-awake/orca-awake.swift"   # source the binary was built from
+    local label="dev-setup.orca-awake"
+    local plist="$HOME/Library/LaunchAgents/$label.plist"
+    local domain="gui/$(id -u)"
+
+    if [[ "$DRY_RUN" == true ]]; then
+        info "[DRY RUN] Would compile $src -> $bin and load launchd agent $plist"
+        return
+    fi
+
+    if [[ -x "$bin" && -f "$stamp" ]] && diff -q "$src" "$stamp" &>/dev/null; then
+        ok "$bin already up to date"
+    else
+        mkdir -p "$(dirname "$bin")" "$(dirname "$stamp")"
+        swiftc -O "$src" -o "$bin.new" && mv "$bin.new" "$bin" && cp "$src" "$stamp" || {
+            error "Could not compile $src"; return; }
+        ok "Built $bin"
+    fi
+
+    mkdir -p "$(dirname "$plist")" "$HOME/Library/Logs"
+    cat > "$plist.new" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>$label</string>
+  <key>ProgramArguments</key><array><string>$bin</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>$HOME/Library/Logs/orca-awake.log</string>
+  <key>StandardErrorPath</key><string>$HOME/Library/Logs/orca-awake.log</string>
+</dict></plist>
+EOF
+    mv "$plist.new" "$plist"
+    # Reload so a rebuilt binary or changed plist takes effect
+    launchctl bootout "$domain/$label" 2>/dev/null || true
+    if launchctl bootstrap "$domain" "$plist"; then
+        ok "orca-awake running (log: ~/Library/Logs/orca-awake.log)"
+    else
+        error "Could not load $plist"
+        return
+    fi
+    if [[ ! -f /etc/sudoers.d/amphetamine_PowerProtect ]]; then
+        info "One-time step: let Amphetamine install Power Protect when it offers (needs Touch ID), so"
+        info "the Mac stays awake with the lid closed and when you plug in or unplug."
+    fi
+    info "To turn it off: launchctl bootout $domain/$label && rm $plist"
+}
+
 # ─── Claude Code ─────────────────────────────────────────────────────────────
 # Merge configs/claude_settings.json into ~/.claude/settings.json instead of copying over it: other tools
 # (Orca's agent hooks) and hand edits live there too. The repo wins on the keys and list entries it sets;
@@ -627,6 +700,7 @@ main() {
     setup_tailscale
     setup_gh
     setup_claude
+    setup_orca_awake
     setup_private
 
     echo ""
