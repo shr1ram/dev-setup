@@ -434,7 +434,8 @@ setup_orca_awake() {
         warn "--orca-awake is macOS only; skipping"
         return
     fi
-    if ! command -v swiftc &>/dev/null; then
+    # /usr/bin/swiftc is a shim that exists even without the command line tools
+    if ! xcode-select -p &>/dev/null || ! command -v swiftc &>/dev/null; then
         warn "swiftc not found; install the Xcode command line tools (xcode-select --install) and re-run"
         return
     fi
@@ -488,7 +489,7 @@ EOF
         info "One-time step: let Amphetamine install Power Protect when it offers (needs Touch ID), so"
         info "the Mac stays awake with the lid closed and when you plug in or unplug."
     fi
-    info "To turn it off: launchctl bootout $domain/$label && rm $plist"
+    info "To turn it off: launchctl bootout $domain/$label && rm $plist, then end any session in Amphetamine"
 }
 
 # ─── Claude Code ─────────────────────────────────────────────────────────────
