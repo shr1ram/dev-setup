@@ -150,6 +150,11 @@ The Orbital step is macOS-only and only symlinks `~/.local/bin/gpu-login` to the
 
 Older or retired skills are kept on the `archive-skills` branch, not on `main`.
 
+Skills only load when an agent decides a task matches, and in testing these two rarely triggered on their
+own. So `setup.sh` also adds one import line to `~/.claude/CLAUDE.md` for
+`configs/claude_instructions.md`, which tells every session when to use them. It only appends that line if
+it's missing and never changes the rest of the file.
+
 ## Updating Configs
 
 Configs in this repo are the source of truth. Don't edit live files (`~/.zshrc`, `~/.bashrc`, `~/.cshrc`, etc.) directly — edit the source in `configs/`, commit, push, and re-run `setup.sh`. Settings for one machine only (work paths, private variables) go in `~/.zshrc.local`, which `~/.zshrc` loads last and `setup.sh` never touches.
@@ -169,6 +174,7 @@ dev-setup/
 │   ├── bashrc                # Bash config
 │   ├── cshrc                 # tcsh/csh config (lab machines)
 │   ├── tmux.conf             # tmux config
+│   ├── claude_instructions.md # Imported into ~/.claude/CLAUDE.md: when to use the skills
 │   └── claude_settings.json  # Claude Code settings + permissions (auto mode, Remote Control on for every interactive session)
 ├── skills/                   # Claude Code skills, symlinked into ~/.claude/skills by setup.sh
 │   ├── antislop-prose/       # Honest, specific writing
