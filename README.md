@@ -147,8 +147,23 @@ The Orbital step is macOS-only and only symlinks `~/.local/bin/gpu-login` to the
 - `simple-ui`: for interfaces. Puts what the reader needs first, designs every state, and takes the look from
   the subject rather than a template. Its `scripts/render_check.py` takes desktop and phone screenshots of an
   HTML page (Playwright if installed, otherwise the local Chrome).
+- `explainer-video` (archived): see below.
 
-Older or retired skills are kept on the `archive-skills` branch, not on `main`.
+This is the `archive-skills` branch: it keeps every skill, including retired ones. `main` carries only the
+skills in current use.
+
+The `explainer-video` skill makes narrated, animated explainer videos entirely locally. Its Python
+environment is not in git: the first run of the skill (or `skills/explainer-video/scripts/setup.sh`)
+builds it inside the skill folder. The Kokoro voice weights (~330 MB) are not part of setup; `tts.py`
+downloads them into the skill folder on its first run. Prerequisites:
+- macOS: Homebrew. The skill's `setup.sh` installs `uv`, `ffmpeg`, `ffmpeg-full`, `cairo`, `pango` and
+  `espeak-ng` with it if missing; BasicTeX (for equations) is optional and installed by hand.
+- Linux: the system packages must already be installed: `uv`, `ffmpeg`, `espeak-ng`, cairo/pango dev
+  headers and fontconfig. The skill's `setup.sh` stops with an error if any of these is missing. ffmpeg
+  with libass (burned subtitles), TeX Live and the fonts TeX Gyre Heros + Nunito Sans are optional:
+  `setup.sh` only reports whether they are present, and the skill falls back without them.
+
+For unattended runs the skill writes `result.json` (see SKILL.md, "Unattended mode").
 
 ## Updating Configs
 
@@ -172,6 +187,14 @@ dev-setup/
 │   └── claude_settings.json  # Claude Code settings + permissions (auto mode, Remote Control on for every interactive session)
 ├── skills/                   # Claude Code skills, symlinked into ~/.claude/skills by setup.sh
 │   ├── antislop-prose/       # Honest, specific writing
-│   └── simple-ui/            # Interface principles and checks; scripts/render_check.py
+│   ├── simple-ui/            # Interface principles and checks; scripts/render_check.py
+│   └── explainer-video/      # Local explainer-video pipeline (Manim + Kokoro + ffmpeg)
+│       ├── SKILL.md          # Workflow Claude follows
+│       ├── scripts/          # tts.py, render.py, assemble.py, sheet.py, result.py, setup.sh,
+│       │                     #   explainer_lib.py (scene helpers), _bootstrap.py, fonts.py, ffbin.py
+│       ├── references/       # Styles, Manim patterns, script format, worked example
+│       ├── evals/            # Test prompts + graders for the skill
+│       ├── .venv/, models/   # Python env + model weights (gitignored; scripts/setup.sh rebuilds)
+│       └── videos/           # Generated video projects (gitignored)
 └── README.md
 ```
