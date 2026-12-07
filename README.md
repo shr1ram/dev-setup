@@ -141,7 +141,14 @@ The Orbital step is macOS-only and only symlinks `~/.local/bin/gpu-login` to the
 ## Skills
 
 `skills/<name>/` holds Claude Code skills; `setup.sh` symlinks each one into `~/.claude/skills/`.
-There are none at the moment.
+- `antislop-prose`: keeps anything written for people honest and specific: no invented facts, claims no
+  stronger than the evidence, no sales language, no vagueness. Applies to reports, docs, emails, slides and
+  interface copy.
+- `simple-ui`: for interfaces. Puts what the reader needs first, designs every state, and takes the look from
+  the subject rather than a template. Its `scripts/render_check.py` takes desktop and phone screenshots of an
+  HTML page (Playwright if installed, otherwise the local Chrome).
+
+Older or retired skills are kept on the `archive-skills` branch, not on `main`.
 
 ## Updating Configs
 
@@ -163,5 +170,8 @@ dev-setup/
 │   ├── cshrc                 # tcsh/csh config (lab machines)
 │   ├── tmux.conf             # tmux config
 │   └── claude_settings.json  # Claude Code settings + permissions (auto mode, Remote Control on for every interactive session)
+├── skills/                   # Claude Code skills, symlinked into ~/.claude/skills by setup.sh
+│   ├── antislop-prose/       # Honest, specific writing
+│   └── simple-ui/            # Interface principles and checks; scripts/render_check.py
 └── README.md
 ```
