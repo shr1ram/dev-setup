@@ -4,8 +4,6 @@ description: Principles and checks for interfaces that put the right thing first
 ---
 # Simple UI
 
-> *"The worst thing you can have in cinema is an unmotivated camera move."*
-
 Left to defaults, models produce the statistical average of the interfaces they were trained on: decoration that means nothing, the same template look whatever the subject, the happy path only, and screens nobody looked at before shipping.
 
 **Also apply `antislop-prose`** to all content and copy in the interface. In short: nothing invented or overclaimed; labelled samples rather than empty boxes; drawn art needs no label. If that skill isn't available, follow those three rules.
@@ -46,7 +44,7 @@ These are what to avoid, not templates.
 | **Stock look**: a recognisable template style applied regardless of subject | Take the look from the subject (above). |
 | **Leaky labels**: database field names, internal IDs or system states used as interface text | Name things in the reader's words. |
 
-Interface headings name things ("Notifications", "Open tasks"); page and report headings state the finding.
+Interface headings name things ("Notifications", "Open tasks"). On report and results pages, headings state the finding; on reference and how-to pages, they name the topic or task.
 
 ## Parts of an interface
 
