@@ -46,7 +46,7 @@ curl -sL https://raw.githubusercontent.com/shr1ram/dev-setup/main/setup.sh | bas
 
 ### Minimal (default)
 1. Clones this repo to `~/dev-setup`
-2. Copies config files (gitconfig, zshrc, bashrc, cshrc, tmux.conf); merges the Claude Code settings into `~/.claude/settings.json` (see below)
+2. Copies config files (gitconfig, zshrc, bashrc, cshrc, tmux.conf); merges the Claude Code settings into `~/.claude/settings.json` (see below); links the skills into `~/.claude/skills/` and adds an import of `configs/claude_instructions.md` to `~/.claude/CLAUDE.md` (see Skills)
 3. Installs core tools: nvm, Node.js LTS, Claude Code, gh, tmux
 4. Generates SSH key if needed
 5. Authenticates with GitHub and clones the **private** repo for SSH config (`~/.ssh/config`)
@@ -84,7 +84,7 @@ Existing files are backed up before overwriting (max 3 kept per file). Claude Co
 | `shell`    | Zsh, Bash, and tcsh/csh config + nvm + Node.js  | public  | minimal |
 | `tmux`     | tmux install + config + TPM                     | public  | minimal |
 | `gh`       | GitHub CLI (standalone binary)                  | public  | minimal |
-| `claude`   | Claude Code install + settings, hooks, permissions, skills | public  | minimal |
+| `claude`   | Claude Code install + settings, hooks, permissions, skills, CLAUDE.md import | public  | minimal |
 | `ssh`      | SSH config (hosts, keys)                        | private | minimal |
 | `orbital`  | Orbital work tooling (`gpu-login` on PATH, macOS) + the workstation's orbital profile | private | opt-in (`--orbital`) |
 | `personal` | The workstation's personal profile (`~/workstation` clone) | private | opt-in (`--personal`) |

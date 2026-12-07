@@ -567,7 +567,9 @@ install_claude_settings() {
 # which may hold private notes.
 link_claude_instructions() {
     local claude_md="$HOME/.claude/CLAUDE.md"
-    local line="@$CLONE_DIR/configs/claude_instructions.md"
+    # Home-relative, so a home directory containing spaces doesn't break the import (the clone is always
+    # at ~/dev-setup; see CLONE_DIR).
+    local line="@~/dev-setup/configs/claude_instructions.md"
     if [[ -f "$claude_md" ]] && grep -qxF "$line" "$claude_md"; then
         ok "$claude_md already imports the dev-setup instructions"
         return
@@ -576,7 +578,10 @@ link_claude_instructions() {
         info "[DRY RUN] Would append '$line' to $claude_md"
         return
     fi
-    printf '\n# Skill instructions (added by dev-setup)\n%s\n' "$line" >> "$claude_md"
+    if ! printf '\n# Skill instructions (added by dev-setup)\n%s\n' "$line" >> "$claude_md"; then
+        warn "Could not write to $claude_md; add this line by hand: $line"
+        return
+    fi
     ok "Added the dev-setup instructions to $claude_md"
 }
 
