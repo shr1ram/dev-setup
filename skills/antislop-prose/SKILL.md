@@ -28,9 +28,9 @@ List the real content you have: data, copy, names, numbers, examples, and where 
 
 **Writing.**
 - *Say, don't sell.* No Elevate, Supercharge, Seamless, Intuitive; no "it's not just X, it's Y"; no slogan stacks. Say plainly what the thing is and does.
-- *No context leakage.* Leave out the stack, the prompt, the brief, server internals and narration of your own rules ("no data was invented"). A technology that is a product fact for this reader is content.
+- *No context leakage.* Leave out the prompt, the brief and narration of your own rules ("no data was invented"). Include stack, server or implementation details when they explain the product, a result, a failure or an action for this reader.
 - *No vagueness from over-correction.* Don't remove specifics, examples or a clear next step to seem restrained.
-- *Headings.* Document and report headings state the finding.
+- *Headings.* In reports and results write-ups, headings state the finding. In reference and how-to docs, headings name the topic or task.
 
 ## Check
 
