@@ -65,6 +65,9 @@ Adds the work tooling from the private repo's `orbital/` folder. On macOS it sym
 ### Workstation (`--orbital` / `--personal`, opt-in)
 Either flag also clones my private workstation repo (project rules, plans and decisions) to `~/workstation` and sets up the profile of the same name. `--personal` does nothing else. Without either flag the workstation is left alone. Both flags are ignored with `--skip-private`, and with `--only` for any module other than `private`, `orbital` or `personal` (`--only ssh` turns them off). Details are in the private repo.
 
+### Orca daily build (`--orca`, `--orca-features=a,b`, opt-in, macOS)
+`--orca` has the private repo install the daily update of my own Orca build (my fork's features on top of each Orca release) and load its launchd jobs. `--orca-features=a,b` implies `--orca` and sets exactly which features the build carries; without it the private repo keeps its default, or a list I edited by hand. Both flags are ignored with `--skip-private`, on anything but macOS, and with `--only` for any module other than `private`, `orbital`, `personal` or `orca` (`--only ssh` turns them off). Details, and the feature names, are in the private repo's `orca/README.md`.
+
 ### orca-awake (`--orca-awake`, opt-in, macOS)
 Keeps the Mac awake through [Amphetamine](https://apps.apple.com/app/amphetamine/id937984704) while Orca is running: with no time limit on AC power, and for 2 hours on battery (counted from unplugging or opening Orca). When Orca quits, the session ends. Sessions let the display sleep but keep the Mac awake with the lid closed. It is a small Swift program (`tools/orca-awake.swift`) compiled to `~/.local/bin/orca-awake` and kept running by a launchd agent (`~/Library/LaunchAgents/dev-setup.orca-awake.plist`). It waits on app-launch and power-source events instead of polling, and only acts when the state changes, so a session you end by hand stays ended. It never replaces or ends a session you started yourself. Changes are logged to `~/Library/Logs/orca-awake.log`.
 
@@ -88,6 +91,7 @@ Existing files are backed up before overwriting (max 3 kept per file). Claude Co
 | `ssh`      | SSH config (hosts, keys)                        | private | minimal |
 | `orbital`  | Orbital work tooling (`gpu-login` on PATH, macOS) + the workstation's orbital profile | private | opt-in (`--orbital`) |
 | `personal` | The workstation's personal profile (`~/workstation` clone) | private | opt-in (`--personal`) |
+| `orca`     | Daily update of my own Orca build (macOS) | private | opt-in (`--orca`) |
 | `orca-awake` | Keep the Mac awake via Amphetamine while Orca runs (macOS) | public | opt-in (`--orca-awake`) |
 | `brew`     | Installs Homebrew + packages from Brewfile      | public  | full    |
 | `shell`    | + pyenv install                                 | public  | full    |
@@ -107,10 +111,13 @@ Existing files are backed up before overwriting (max 3 kept per file). Claude Co
 ./setup.sh --skip-private      # Skip private repo entirely (no SSH config)
 ./setup.sh --orbital           # Also install Orbital work tooling + workstation profile (off by default)
 ./setup.sh --personal          # Also set up the personal workstation profile (off by default)
+./setup.sh --orca              # Also install the daily build of my own Orca (macOS, off by default)
+./setup.sh --orca-features=a,b # Same, with exactly these Orca features (implies --orca)
 ./setup.sh --orca-awake        # Also keep the Mac awake while Orca runs (macOS, off by default)
 ./setup.sh --only tmux         # Only set up tmux
 ./setup.sh --only orbital      # Only set up the Orbital work tooling
 ./setup.sh --only personal     # Only set up the personal workstation profile
+./setup.sh --only orca         # Only set up the Orca daily build
 ./setup.sh --only orca-awake   # Only set up orca-awake
 ./setup.sh --dry-run           # Preview without making changes
 ```

@@ -20,6 +20,9 @@ set -euo pipefail
 #   --skip-private    Skip private repo setup entirely
 #   --orbital         Also install Orbital work tooling (off by default; private repo)
 #   --personal        Set up the personal workstation profile (off by default; private repo)
+#   --orca            Install the daily build of my own Orca (macOS, off by default; private repo)
+#   --orca-features=a,b
+#                     Implies --orca; build exactly these Orca features (default: the private repo's)
 #   --orca-awake      Keep the Mac awake while Orca runs, via Amphetamine (macOS, off by default)
 #   --only <module>   Run only the specified module
 #   --dry-run         Show what would be done without making changes
@@ -44,6 +47,8 @@ SKIP_PRIVATE=false
 SKIP_PRIVATE_FLAG=false   # --skip-private given explicitly; --only must not undo it
 ORBITAL=false
 PERSONAL=false
+ORCA=false
+ORCA_FEATURES=""   # --orca-features=a,b; empty means the private repo's default
 ORCA_AWAKE=false
 DRY_RUN=false
 ONLY_MODULE=""
@@ -81,6 +86,11 @@ while [[ $# -gt 0 ]]; do
         --skip-private)   SKIP_PRIVATE=true; SKIP_PRIVATE_FLAG=true ;;
         --orbital)        ORBITAL=true ;;
         --personal)       PERSONAL=true ;;
+        --orca)           ORCA=true ;;
+        --orca-features=*)
+            ORCA=true; ORCA_FEATURES="${1#--orca-features=}"
+            if [[ -z "$ORCA_FEATURES" ]]; then error "--orca-features needs a list, e.g. --orca-features=a,b"; exit 1; fi
+            ;;
         --orca-awake)     ORCA_AWAKE=true ;;
         --only)
             ONLY_MODULE="$2"
@@ -101,16 +111,17 @@ if [[ -n "$ONLY_MODULE" ]]; then
     SKIP_PRIVATE=true
     ORCA_AWAKE=false   # --only <other module> means only that module
     case "$ONLY_MODULE" in
-        ssh)       SKIP_SSH=false; SKIP_SSH_KEY=false; SKIP_PRIVATE=false; ORBITAL=false; PERSONAL=false ;;
+        ssh)       SKIP_SSH=false; SKIP_SSH_KEY=false; SKIP_PRIVATE=false; ORBITAL=false; PERSONAL=false; ORCA=false ;;
         claude)    SKIP_CLAUDE=false; SKIP_SHELL=false ;;  # claude needs nvm/node from shell setup
         tmux)      SKIP_TMUX=false ;;
         tailscale) SKIP_TAILSCALE=false ;;
         brew)      SKIP_BREW=false ;;
         shell)     SKIP_SHELL=false ;;
         git)       SKIP_GIT=false ;;
-        private)   SKIP_PRIVATE=false; SKIP_SSH=false ;;  # + Orbital/personal only if --orbital/--personal
+        private)   SKIP_PRIVATE=false; SKIP_SSH=false ;;  # + Orbital/personal/Orca only if their flags are given
         orbital)   ORBITAL=true; SKIP_PRIVATE=false ;;  # lives in the private repo
         personal)  PERSONAL=true; SKIP_PRIVATE=false ;;  # workstation profile, via the private repo
+        orca)      ORCA=true; SKIP_PRIVATE=false ;;  # Orca daily build, via the private repo
         orca-awake) ORCA_AWAKE=true ;;
         *) error "Unknown module: $ONLY_MODULE"; exit 1 ;;
     esac
@@ -658,6 +669,9 @@ setup_private() {
         if [[ "$PERSONAL" == true ]]; then
             warn "--personal ignored: the workstation is set up by the private repo ($why)"
         fi
+        if [[ "$ORCA" == true ]]; then
+            warn "--orca ignored: the Orca daily build is set up by the private repo ($why)"
+        fi
         return 0
     fi
 
@@ -674,6 +688,12 @@ setup_private() {
     [[ "$SKIP_SSH" == true ]] && private_args+=("--skip-ssh")
     [[ "$ORBITAL" == true ]] && private_args+=("--orbital")
     [[ "$PERSONAL" == true ]] && private_args+=("--personal")
+    if [[ "$ORCA" == true && "$(uname)" != "Darwin" ]]; then
+        warn "--orca is macOS only; not passing it to the private setup"
+    elif [[ "$ORCA" == true ]]; then
+        private_args+=("--orca")
+        [[ -n "$ORCA_FEATURES" ]] && private_args+=("--orca-features=$ORCA_FEATURES")
+    fi
 
     info "Cloning private config repo..."
     if [[ "$DRY_RUN" == true ]]; then
