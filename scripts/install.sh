@@ -121,7 +121,9 @@ if [[ -n "$ONLY_MODULE" ]]; then
         private)   SKIP_PRIVATE=false; SKIP_SSH=false ;;  # + Orbital/personal/Orca only if their flags are given
         orbital)   ORBITAL=true; SKIP_PRIVATE=false ;;  # lives in the private repo
         personal)  PERSONAL=true; SKIP_PRIVATE=false ;;  # workstation profile, via the private repo
-        orca)      ORCA=true; SKIP_PRIVATE=false ;;  # Orca daily build, via the private repo
+        orca)      # Orca daily build, via the private repo; macOS only, so nothing else to run elsewhere
+            [[ "$(uname)" == Darwin ]] || { error "--only orca is macOS only"; exit 1; }
+            ORCA=true; SKIP_PRIVATE=false ;;
         orca-awake) ORCA_AWAKE=true ;;
         *) error "Unknown module: $ONLY_MODULE"; exit 1 ;;
     esac
@@ -698,6 +700,10 @@ setup_private() {
     info "Cloning private config repo..."
     if [[ "$DRY_RUN" == true ]]; then
         info "[DRY RUN] Would clone/update $PRIVATE_REPO_URL -> $PRIVATE_CLONE_DIR"
+        if [[ -n "$ORCA_FEATURES" && -f "$PRIVATE_CLONE_DIR/setup-private.sh" ]] \
+            && ! private_supports_orca_features; then
+            warn "[DRY RUN] The current $PRIVATE_CLONE_DIR doesn't support --orca-features; unless the update adds it, setup would stop here"
+        fi
         info "[DRY RUN] Would run setup-private.sh ${private_args[*]+"${private_args[*]}"}"
         return
     fi
@@ -712,7 +718,19 @@ setup_private() {
         fi
     fi
 
+    # An older private setup ignores unknown flags, so it would quietly build the default features.
+    if [[ -n "$ORCA_FEATURES" ]] && ! private_supports_orca_features; then
+        error "This version of setup-private.sh doesn't support --orca-features; stopping rather than building the default features."
+        error "Update $PRIVATE_CLONE_DIR, or rerun with --orca and no feature list."
+        exit 1
+    fi
+
     bash "$PRIVATE_CLONE_DIR/setup-private.sh" "${private_args[@]+"${private_args[@]}"}"
+}
+
+# True if the private setup's usage header (what its --help prints) lists --orca-features.
+private_supports_orca_features() {
+    sed -n '/^# =====/,/^# =====/p' "$PRIVATE_CLONE_DIR/setup-private.sh" 2>/dev/null | grep -q -- '--orca-features'
 }
 
 # ─── Main ────────────────────────────────────────────────────────────────────
