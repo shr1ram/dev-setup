@@ -13,11 +13,15 @@ check() { if [[ "$2" == "$3" ]]; then echo "PASS $1"; pass=$((pass+1)); else ech
 # Source the loader in a clean <shell> with HOME=<home>, then run <after> in the same shell. Paths go in
 # through the environment, never into the shell source, so any TMPDIR works.
 run() { # <home> <shell> [after]
-    env -i HOME="$1" PATH=/usr/bin:/bin LOADER="$T/loader.sh" AFTER="${3:-}" "$2" -c '. "$LOADER"; echo "rc=$?"; eval "$AFTER"' 2>&1 \
+    # env -i drops PATH before it looks up the shell, so resolve it here (a Homebrew or CI zsh lives
+    # outside /usr/bin:/bin); the shell itself still runs with the system PATH and so the system find.
+    local shell; shell="$(command -v "$2")" || { echo "no $2 on PATH"; return; }
+    env -i HOME="$1" PATH=/usr/bin:/bin LOADER="$T/loader.sh" AFTER="${3:-}" "$shell" -c '. "$LOADER"; echo "rc=$?"; eval "$AFTER"' 2>&1 \
         | tr '\n' ' ' | sed 's/ $//'
 }
 
-for sh in zsh bash; do
+# TEST_SHELLS: the shells to test (default zsh and bash), e.g. a Homebrew zsh by its name on PATH.
+for sh in ${TEST_SHELLS:-zsh bash}; do
     H="$T/$sh"
     mkdir -p "$H/missing" "$H/empty/.config/zsh.d" "$H/full/.config/zsh.d/dir.zsh" "$H/full/.config/zsh.d/nested"
     check "$sh: no zsh.d folder: silent" "$(run "$H/missing" $sh)" "rc=0"
