@@ -164,7 +164,7 @@ it's missing and never changes the rest of the file.
 
 ## Updating Configs
 
-Configs in this repo are the source of truth. Don't edit live files (`~/.zshrc`, `~/.bashrc`, `~/.cshrc`, etc.) directly — edit the source in `configs/`, commit, push, and re-run `setup.sh`. Settings for one machine only (work paths, private variables) go in `~/.zshrc.local`, which `~/.zshrc` loads last and `setup.sh` never touches.
+Configs in this repo are the source of truth. Don't edit live files (`~/.zshrc`, `~/.bashrc`, `~/.cshrc`, etc.) directly — edit the source in `configs/`, commit, push, and re-run `setup.sh`. Settings for one machine only (work paths, private variables) go in `~/.zshrc.local`, which `~/.zshrc` loads last and `setup.sh` never touches. Before it, `~/.zshrc` loads every `~/.config/zsh.d/*.zsh`: drop-in snippets that other setups own (for example `dev-setup-private --orca` adds one for its update reminder), so they never need to edit `~/.zshrc.local`.
 
 ## Structure
 

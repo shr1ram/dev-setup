@@ -31,6 +31,17 @@ fi
 # Aliases
 alias crc='tmux new-session -s claude$(($(tmux list-sessions -F "#{session_name}" 2>/dev/null | grep -c "^claude") + 1)) \; set destroy-unattached on \; send-keys "claude --remote-control" Enter'
 
+# Drop-in snippets that other setups own (e.g. dev-setup-private's orca-auto-update reminder): every
+# ~/.config/zsh.d/*.zsh, in name order. Silent when the folder is missing or empty; works in bash too.
+# One name per line from find (no word splitting, no glob that zsh would reject when nothing matches);
+# only regular, readable files are sourced, in this shell.
+if [ -d "$HOME/.config/zsh.d" ]; then
+    while IFS= read -r _zshd; do
+        [ -f "$_zshd" ] && [ -r "$_zshd" ] && . "$_zshd"
+    done < <(find "$HOME/.config/zsh.d" -mindepth 1 -maxdepth 1 -name '*.zsh' 2>/dev/null | LC_ALL=C sort)
+    unset _zshd
+fi
+
 # Machine-specific settings that don't belong in this public repo (work paths, tokens' file locations).
 # ~/.zshrc.local is never touched by setup.sh; keep it last so it can override anything above.
 if [[ -f "$HOME/.zshrc.local" ]]; then
