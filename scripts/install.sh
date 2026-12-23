@@ -602,19 +602,27 @@ setup_claude() {
     if [[ "$SKIP_CLAUDE" == true ]]; then return; fi
     info "Setting up Claude Code..."
 
+    # The native installer (not npm or Homebrew): it updates itself in the background, and /restart
+    # (relaunch into the same session after an update) needs it. Installs to ~/.local/bin, on PATH via
+    # configs/*rc. Changed 2026-12-23 from npm, which Anthropic no longer recommends.
     if ! command -v claude &>/dev/null; then
         if [[ "$DRY_RUN" == true ]]; then
-            info "[DRY RUN] Would install Claude Code via npm"
+            info "[DRY RUN] Would install Claude Code with the native installer"
         else
-            if command -v npm &>/dev/null; then
-                info "Installing Claude Code..."
-                npm install -g @anthropic-ai/claude-code
-            else
-                warn "npm not found. Install Node.js first, then: npm install -g @anthropic-ai/claude-code"
+            info "Installing Claude Code (native installer)..."
+            if ! curl -fsSL https://claude.ai/install.sh | bash; then
+                warn "Claude Code install failed. Retry: curl -fsSL https://claude.ai/install.sh | bash"
             fi
         fi
     else
-        ok "Claude Code already installed"
+        local claude_path
+        claude_path="$(readlink -f "$(command -v claude)" 2>/dev/null || command -v claude)"
+        if [[ "$claude_path" == "$HOME/.local/share/claude/"* ]]; then
+            ok "Claude Code already installed (native)"
+        else
+            ok "Claude Code already installed ($claude_path)"
+            warn "Not the native install, so no auto-updates or /restart. To switch: remove this copy (brew uninstall --cask claude-code, or npm uninstall -g @anthropic-ai/claude-code), then curl -fsSL https://claude.ai/install.sh | bash"
+        fi
     fi
 
     mkdir -p "$HOME/.claude"
