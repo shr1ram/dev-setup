@@ -32,9 +32,22 @@ List the real content you have: data, copy, names, numbers, examples, and where 
 - *No vagueness from over-correction.* Don't remove specifics, examples or a clear next step to seem restrained.
 - *Headings.* In reports and results write-ups, headings state the finding. In reference and how-to docs, headings name the topic or task.
 
+**Instructions.** For text someone follows step by step or must not misread: how-tos, runbooks, setup steps, warnings, error messages. Don't apply these to explanations, reports or emails, where they break up reasoning and flatten the tone.
+- *Meaning first.* Keep every fact, number, condition and "may". If a shorter sentence would lose one, keep the longer sentence. This wins over every rule below.
+- *One action or check per step.* Start with the verb, and number steps that happen in order. If a step changes something, such as a filename, carry the change into later steps and commands.
+- *Conditions first.* "If a job is writing to the file, stop the job", not "Stop the job if it is writing to the file".
+- *Warnings before the harm.* Put the warning before the step it applies to: what to do or avoid, then what could go wrong.
+- *One name per thing.* Don't switch between "folder", "directory" and "path" for the same thing, or between "check" and "verify" for the same action.
+- *Say who or what acts.* "The script deletes the file", not "the file is deleted", unless who did it is unknown or doesn't matter.
+- *Plain verbs and tenses.* "Start the job", not "spin up the job"; "analyse the log", not "perform an analysis of the log". Prefer simple tenses, but keep "has finished" when it matters that the result is ready now.
+- *Short, complete sentences.* One idea each. Around 20 words is a signal to look for a split, not a limit. Keep "the", "a" and "that"; don't write in telegram style.
+- *Unstack nouns.* At most three in a row: "the timeout for checkpoint uploads", not "checkpoint upload timeout configuration value".
+
 ## Check
 
 Before shipping, list every fact, number, name, quote, comparison and example in the output and confirm each is in the source material or labelled as sample or illustrative. Then read each claim against its evidence: is any stronger than the data supports? This has to be read; no script can do it.
+
+For instructions, also follow the steps in order as the reader would: does each command match the steps before it, and does each warning come before the step it is about?
 
 ## Review mode
 
